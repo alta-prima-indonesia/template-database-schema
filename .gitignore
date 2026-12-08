@@ -1,0 +1,42 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs
+*.log
+
+# Dependency directories
+node_modules/
+
+# TypeScript cache
+*.tsbuildinfo
+
+# Environment variables files
+.env
+.env.*
+!.env.example
+
+# Certificate
+*.pem
+
+# VSCode
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# output command files
+/*.txt
+/*.md
+!README.md
+!AGENTS.md
+!CLAUDE.md
+
+# Prisma
+src/generated
+src/seed/seed.json
+
+# database preview
+database/

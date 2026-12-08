@@ -1,0 +1,18 @@
+// Example model: shows the conventions from the schema.prisma header. Replace or extend it in a real project; keep the
+// `credential` relation while the back-end's auth module signs users in
+model User {
+  // Base
+  id        String   @id @default(uuid(7)) @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  // Attributes
+  email String @db.VarChar(255) // stored lowercase (the request schemas lowercase it), so the unique index is effectively case-insensitive
+  name  String @db.VarChar(100)
+
+  // Relations One
+  credential Credential? // optional: a user without a credential exists but cannot sign in
+
+  // Behaviors
+  @@unique([email])
+}
