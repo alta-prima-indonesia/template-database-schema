@@ -23,16 +23,15 @@ Database schema template. It holds the Prisma 7 schema (multi-file), the single 
 
 ## Commands
 
-The canonical commands live in `.agent/profile.yml` -> `commands`. Copy them here for humans.
 Every command needs `DATABASE_URL` and `DB_SSL` (copy `.env.example` to `.env`).
 
-| Step      | Command                                                       |
-| --------- | ------------------------------------------------------------- |
-| Install   | `bun install --frozen-lockfile && bun run prisma:generate`    |
-| Lint      | `bun run lint`                                                |
-| Typecheck | `bun run typecheck`                                           |
-| Test      | `bun test` (script only; profile `commands.test` stays empty) |
-| Build     | none                                                          |
+| Step      | Command                                                    |
+| --------- | ---------------------------------------------------------- |
+| Install   | `bun install --frozen-lockfile && bun run prisma:generate` |
+| Lint      | `bun run lint`                                             |
+| Typecheck | `bun run typecheck`                                        |
+| Test      | `bun test` (no test files yet)                             |
+| Build     | none                                                       |
 
 `bun run check` runs generate, typecheck, lint, `prisma:validate` and `prisma:init:check`. None of them connects to a database.
 
@@ -86,4 +85,4 @@ Every PR that touches `prisma/` carries a migration change report in its body:
 
 ## Deployment
 
-CI: `.github/workflows/ci.yaml` runs `bun run check` on every PR into `staging` and `main`; nothing runs on a PR into `development` (run `bun run check` locally). Its job `validate` is the required status check of the `staging` and `main` rulesets; do not rename it. Only the human owner applies migrations to any shared database (development, staging, production) with `bun run prisma:deploy`. Agents open a PR with the migration change report and stop. Production promotion is human-only (Gate 3).
+CI: `.github/workflows/ci.yaml` runs `bun run check` on every PR into `staging` and `main`; nothing runs on a PR into `development` (run `bun run check` locally). Its job `validate` is the required status check of the `staging` and `main` rulesets; do not rename it. Only the human owner applies migrations to any shared database (development, staging, production) with `bun run prisma:deploy`. Agents open a PR with the migration change report and stop. Production promotion is human-only.

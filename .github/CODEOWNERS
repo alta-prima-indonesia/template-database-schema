@@ -1,3 +1,2 @@
-# Every change needs a review from a human code owner (Gate 2).
-# Reviewers come from claude-cowork/.github/CODEOWNERS (tier 1).
+# Every change needs a review from a human code owner.
 * @adhemukhlis
