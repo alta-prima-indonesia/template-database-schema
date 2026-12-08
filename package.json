@@ -1,0 +1,40 @@
+{
+	"name": "template-database-schema",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"check": "bun prisma:generate && bun run typecheck && bun run lint && bun run prisma:validate && bun run prisma:init:check",
+		"db:down": "docker compose down",
+		"db:up": "docker compose up -d --wait db",
+		"deps:check": "bun scripts/check-deps.ts && bun run check",
+		"deps:upgrade": "bun scripts/upgrade-deps.ts",
+		"fix": "biome check --fix .",
+		"format": "biome format --write .",
+		"lint": "biome check .",
+		"maintain-loop": "rm -rf node_modules/ bun.lock && bun install && bun run deps:upgrade && bun dedupe && bun prune && bun prisma:generate && bun typecheck && bun biome migrate --write",
+		"prisma:deploy": "prisma migrate deploy",
+		"prisma:format": "prisma format",
+		"prisma:generate": "prisma generate",
+		"prisma:init": "prisma migrate diff --from-empty --to-schema prisma/ --script > prisma/migrations/0_init/migration.sql",
+		"prisma:init:check": "prisma migrate diff --from-empty --to-schema prisma/ --script | diff -u prisma/migrations/0_init/migration.sql - && echo '0_init matches the schema'",
+		"prisma:reset": "prisma migrate reset --force",
+		"prisma:seed": "prisma db seed",
+		"prisma:status": "prisma migrate status",
+		"prisma:studio": "prisma studio",
+		"prisma:validate": "prisma validate",
+		"test": "bun test",
+		"typecheck": "tsc --version && tsc --noEmit"
+	},
+	"dependencies": {
+		"@prisma/adapter-pg": "7.10.1",
+		"@prisma/client": "7.10.1",
+		"valibot": "^1.5.0"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.6.10",
+		"@types/bun": "^1.4.5",
+		"prisma": "7.10.1",
+		"typescript": "^7.0.2"
+	},
+	"packageManager": "bun@1.4.5"
+}

@@ -1,0 +1,45 @@
+# .agent/profile.yml — agent profile for one repository.
+# Humans review and merge it. Agents read this file before any work in the repo.
+
+# Short stack description. Free text, for humans and agents.
+stack: "TypeScript, Bun 1.4.5, Prisma 7 (adapter-pg), PostgreSQL, Valibot, Biome. Schema, migrations and seed only; no server."
+
+# Stack skills to load from claude-cowork/.claude/skills/.
+packs:
+ - stack-typescript-bun
+ - stack-prisma-postgres
+
+# Verification commands. evidence-report runs them in this order.
+# Every command loads src/env.ts (bunfig.toml preload): DATABASE_URL and DB_SSL must be set (.env or shell).
+# install also runs prisma:generate: src/generated/ is gitignored and typecheck fails without it.
+commands:
+ install: "bun install --frozen-lockfile && bun run prisma:generate"
+ lint: "bun run lint"
+ typecheck: "bun run typecheck"
+ test: "" # no test files exist; see AGENTS.md "How to verify a change"
+ build: "" # no build step; the repo ships schema, migrations and seed
+
+# Test kinds agents may add. Do not add E2E unless listed here.
+# No tests exist yet. A human decides which kinds to introduce.
+test_types: []
+
+# Line coverage target in percent, applied ONLY to coverage_paths.
+coverage_target: null
+coverage_paths: []
+
+# Deployment. Agents never deploy to production (Gate 3).
+# CI: .github/workflows/ci.yaml (job `validate`, bun run check on PRs into staging and main; nothing on development).
+# Only the human owner applies migrations; agents open a PR with a migration change report (AGENTS.md).
+deploy:
+ staging: "manual: a human runs `bun run prisma:deploy` against the staging database"
+ production: "manual: a human runs `bun run prisma:deploy` against the production database"
+
+# Autonomy for this repo: 0 = review only, 1 = small tasks, 2 = full pipeline.
+# Onboarding always sets 0. Humans raise it.
+autonomy: 0
+
+# hosted | self-hosted. Must match registry/repos.yml.
+environment: hosted
+
+# Other managed repos this repo depends on (owner/name).
+depends_on: []
