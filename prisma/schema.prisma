@@ -1,0 +1,47 @@
+// RULES & PATTERNS
+// Model names must use PascalCase singular (e.g., `User`, `RefreshToken`).
+// One model per file in prisma/schema/ (<model-kebab>.prisma); enums go in prisma/schema/enums.prisma.
+// Every model must have `id` and `createdAt` fields. (Base group mandatory)
+// Fields like `updatedAt` and `deletedAt` are optional, as some models are append-only and cannot be modified or deleted. (Base group optional)
+// Scalar fields must use camelCase (e.g., `passwordHash`, `isPasswordChangeRequired`).
+// Relation fields must use camelCase (e.g., `credential`, `refreshTokens`).
+// The `id` field (and any UUID-based primary/foreign keys) must use `uuid(7)` as the default value and the `@db.Uuid` type.
+// UUIDv7 is time-ordered, so `orderBy: { id: 'desc' }` is newest first.
+// Date or At postfix fields must use `DateTime @db.Timestamptz(3)`.
+// Keep Prisma's default constraint names: the back-end derives the field name of a P2002 / P2003 from them.
+// Group fields based on their behavior:
+// - Base (context: common scalar fields, e.g., id, createdAt, updatedAt, deletedAt)
+// - Attributes (context: defined scalar fields, e.g., name, email, passwordHash)
+// - FK (context: foreign key fields, e.g., userId, sessionId)
+// - Relations (context: relationship fields, e.g., user, session)
+// - Behaviors (context: indexing, unique constraints, etc.)
+
+// REUSABLE/TEMPLATE
+// id          String     @id @default(uuid(7)) @db.Uuid       // use this for Surrogate Key / Primary Key
+// code        String     @unique @db.VarChar(64)              // use this for Natural Key
+// createdAt   DateTime   @default(now()) @db.Timestamptz(3)   // use this for DateTime
+// price       Decimal    @db.Money                            // use this for Currency Value
+
+// -FORMAT-
+// Base
+// Attributes
+// FK
+// Relations One
+// Relations Many
+// Behaviors
+
+// MIGRATION
+// One migration only, prisma/migrations/0_init: the whole schema as SQL, so a change shows as a diff of that file.
+// After a change: `bun run prisma:init` (rewrites 0_init), `bun run prisma:init:check`, then `bun run prisma:generate`.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  // Bun runtime; Prisma 7 query compiler (no Rust engine) through the pg driver adapter
+  runtime      = "bun"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}

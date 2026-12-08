@@ -1,0 +1,33 @@
+# bunfig.toml — Bun + Prisma 7 (adapter-pg) + TypeScript
+# Ref: https://bun.com/docs/runtime/bunfig
+
+# Disable anonymous crash reports
+telemetry = false
+
+# Validate env before any `bun run` entrypoint (seed, scripts/, prisma CLI, ...); exits on invalid config. See src/env.ts
+preload = ["./src/env.ts"]
+
+[install]
+# Strict pnpm-style layout; undeclared deps are not importable
+linker = "isolated"
+# Shared global store: node_modules/.bun/* symlink into ~/.bun/install/cache (~144MB vs ~444MB per checkout)
+globalStore = true
+# `bun add` writes ^ ranges; bun.lock pins the installed versions (CI installs with --frozen-lockfile)
+exact = false
+# Install peer deps (default; e.g. @prisma/client -> prisma). pg + @types/pg are regular deps of @prisma/adapter-pg
+peer = true
+# Text lockfile (bun.lock), diffable in PRs
+saveTextLockfile = true
+# Max parallel lifecycle scripts
+concurrentScripts = 4
+# No runtime auto-install when node_modules is missing; require `bun install`
+auto = "disable"
+# Supply-chain guard: reject versions published < 3 days ago (seconds); also applies to `bun update --latest`
+minimumReleaseAge = 259200
+minimumReleaseAgeExcludes = []
+
+[run]
+# Alias `node` -> `bun` for scripts and bins (prisma, tsc, seed)
+bun = true
+# Exit when parent exits; kill all descendants on exit (no orphans from prisma)
+noOrphans = true

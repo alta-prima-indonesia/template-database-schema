@@ -1,0 +1,16 @@
+{
+	"user": {
+		"common": [
+			{
+				"email": "operator@example.com",
+				"name": "Operator",
+				"password": "change-me-please"
+			}
+		],
+		"init": {
+			"email": "admin@example.com",
+			"name": "Admin",
+			"password": "change-me-please"
+		}
+	}
+}
