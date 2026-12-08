@@ -1,0 +1,39 @@
+# CI gate. Branch flow: feature -> development -> staging -> main, every step a PR. It runs on PRs into staging and
+# main only: nothing runs on a PR into development (run `bun run check` locally before pushing).
+# The job name `validate` is the required status check in the staging and main rulesets (GitHub Actions app).
+# Renaming the job breaks those rulesets: every PR into staging or main then waits forever.
+# Scope: `bun run check` (generate, typecheck, lint, prisma validate, 0_init matches the schema). No database:
+# `prisma generate` and `prisma migrate diff --from-empty` read the schema and never connect.
+# Migrations stay manual and human-only (AGENTS.md "Deployment").
+# Actions are pinned to commit SHAs; bump them deliberately.
+name: CI
+
+on:
+ pull_request:
+  branches:
+   - staging
+   - main
+ workflow_dispatch:
+
+concurrency:
+ group: ${{ github.workflow }}-${{ github.ref }}
+ cancel-in-progress: true
+
+permissions:
+ contents: read
+
+jobs:
+ validate:
+  name: validate
+  runs-on: ubuntu-latest
+  env:
+   # Throwaway values: src/env.ts (bunfig.toml preload) only needs them to be valid. Nothing connects
+   DATABASE_URL: postgresql://ci:ci@localhost:5432/ci?schema=public
+   DB_SSL: "false"
+  steps:
+   - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+   - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+     with:
+      bun-version: 1.4.5
+   - run: bun install --frozen-lockfile
+   - run: bun run check

@@ -1,0 +1,22 @@
+// Technical table: one row per issued refresh token, no updatedAt. Expired rows are deleted on the account's next
+// sign-in or refresh; rotated rows stay until they expire, so reuse detection still recognizes them
+model RefreshToken {
+  // Base
+  id        String   @id @default(uuid(7)) @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  // Attributes
+  tokenHash String    @unique @db.Char(64) // SHA-256 hex of the opaque token; the raw token is never stored
+  expiresAt DateTime  @db.Timestamptz(3)
+  revokedAt DateTime? @db.Timestamptz(3) // set when rotated; presenting a rotated token again revokes every session of the account
+
+  // FK
+  sessionId String @db.Uuid
+
+  // Relations One
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  // Behaviors
+  @@index([sessionId])
+  @@index([expiresAt])
+}
